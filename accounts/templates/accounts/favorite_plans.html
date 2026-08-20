@@ -1,0 +1,590 @@
+{% extends "base.html" %}
+
+{% load static %}
+
+{% block title %}
+Saved Plans | NetPick
+{% endblock %}
+
+
+{% block content %}
+
+
+<section class="page-header">
+
+    <div class="container">
+
+        <div class="text-center">
+
+            <span class="hero-badge">
+                <i class="bi bi-heart-fill"></i>
+                Saved Plans
+            </span>
+
+            <h1 class="page-title">
+                Your <span>Saved Plans</span>
+            </h1>
+
+            <p class="page-subtitle">
+                Broadband plans you've saved for later
+            </p>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- ============================================
+     SAVED PLANS SECTION
+     ============================================ -->
+
+<section class="saved-plans-section">
+
+    <div class="container">
+
+        {% if favorite_plans %}
+
+        <!-- Stats -->
+
+        <div class="saved-stats">
+
+            <div class="stat-item">
+
+                <i class="bi bi-heart-fill"></i>
+
+                <span id="savedPlanCount">
+                    {{ favorite_plans|length }}
+                </span>
+
+                Plan{% if favorite_plans|length > 1 %}s{% endif %}
+                Saved
+
+            </div>
+
+
+            <a
+                href="{% url 'plan_list' %}"
+                class="btn btn-outline-primary btn-sm"
+            >
+
+                <i class="bi bi-plus-circle"></i>
+                Add More Plans
+
+            </a>
+
+        </div>
+
+
+        <!-- Plans Grid -->
+
+        <div
+            class="row g-4"
+            id="savedPlansGrid"
+        >
+
+            {% for favorite in favorite_plans %}
+
+            <div
+                class="col-lg-4 col-md-6 saved-plan-wrapper"
+                data-plan-id="{{ favorite.plan.pk }}"
+            >
+
+                <div class="saved-plan-card">
+
+                    <!-- Provider Badge -->
+
+                    <div class="plan-provider-badge-saved">
+
+                        <i class="bi bi-building"></i>
+
+                        {{ favorite.plan.provider.name }}
+
+                    </div>
+
+
+                    <!-- Plan Name -->
+
+                    <h4 class="saved-plan-name">
+
+                        {{ favorite.plan.name }}
+
+                    </h4>
+
+
+                    <!-- Price -->
+
+                    <div class="saved-plan-price">
+
+                        <span class="currency">
+                            ₹
+                        </span>
+
+                        <span class="amount">
+                            {{ favorite.plan.monthly_price }}
+                        </span>
+
+                        <span class="period">
+                            /month
+                        </span>
+
+                    </div>
+
+
+                    <!-- Features -->
+
+                    <ul class="saved-plan-features">
+
+
+                        <li>
+
+                            <i class="bi bi-speedometer2"></i>
+
+                            <span>
+                                {{ favorite.plan.speed_mbps }} Mbps
+                            </span>
+
+                        </li>
+
+
+                        <li>
+
+                            <i class="bi bi-database"></i>
+
+                            <span>
+
+                                {% if favorite.plan.data_cap_gb %}
+
+                                    {{ favorite.plan.data_cap_gb }} GB
+
+                                {% else %}
+
+                                    <span class="text-success">
+                                        Unlimited
+                                    </span>
+
+                                {% endif %}
+
+                            </span>
+
+                        </li>
+
+
+                        <li>
+
+                            <i class="bi bi-calendar-check"></i>
+
+                            <span>
+                                {{ favorite.plan.validity_days }} Days
+                            </span>
+
+                        </li>
+
+
+                        {% if favorite.plan.connection_type %}
+
+                        <li>
+
+                            <i class="bi bi-wifi"></i>
+
+                            <span>
+                                {{ favorite.plan.connection_type|title }}
+                            </span>
+
+                        </li>
+
+                        {% endif %}
+
+
+                    </ul>
+
+
+                    <!-- Actions - Now in a row with View Plan and Unsave -->
+
+                    <div class="saved-plan-actions">
+
+                        <a
+                            href="{% url 'plan_detail' favorite.plan.slug %}"
+                            class="btn btn-primary saved-view-btn"
+                        >
+
+                            <i class="bi bi-eye"></i>
+
+                            View Plan
+
+                        </a>
+
+                        <button
+                            type="button"
+                            class="btn btn-danger remove-favorite-btn"
+                            data-url="{% url 'toggle_favorite' favorite.plan.pk %}"
+                            data-plan-id="{{ favorite.plan.pk }}"
+                            data-csrf="{{ csrf_token }}"
+                            title="Remove from saved"
+                        >
+                            <i class="bi bi-heart-slash"></i>
+                            Unsave
+                        </button>
+
+                    </div>
+
+
+                    <!-- Saved Date -->
+
+                    <div class="saved-date">
+
+                        <i class="bi bi-clock"></i>
+
+                        Saved on
+                        {{ favorite.created_at|date:"M d, Y" }}
+
+                    </div>
+
+
+                </div>
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+
+        <!-- ==================================
+             EMPTY STATE
+             ================================== -->
+
+        <div
+            class="empty-state"
+            id="emptySavedPlans"
+            style="display: none;"
+        >
+
+            <div class="empty-icon">
+
+                <i class="bi bi-heart"></i>
+
+            </div>
+
+
+            <h3>
+                No Saved Plans Yet
+            </h3>
+
+
+            <p>
+
+                Start saving your favorite broadband plans
+                and they'll appear here.
+
+            </p>
+
+
+            <div class="empty-actions">
+
+
+                <a
+                    href="{% url 'plan_list' %}"
+                    class="btn btn-primary"
+                >
+
+                    <i class="bi bi-grid-3x3-gap-fill"></i>
+
+                    Browse Plans
+
+                </a>
+
+
+                <a
+                    href="{% url 'recommend' %}"
+                    class="btn btn-outline-primary"
+                >
+
+                    <i class="bi bi-magic"></i>
+
+                    Get Recommendations
+
+                </a>
+
+
+            </div>
+
+        </div>
+
+
+        {% else %}
+
+
+        <!-- ============================================
+             EMPTY STATE
+             ============================================ -->
+
+        <div class="empty-state">
+
+            <div class="empty-icon">
+
+                <i class="bi bi-heart"></i>
+
+            </div>
+
+
+            <h3>
+                No Saved Plans Yet
+            </h3>
+
+
+            <p>
+
+                Start saving your favorite broadband plans
+                and they'll appear here.
+
+            </p>
+
+
+            <div class="empty-actions">
+
+
+                <a
+                    href="{% url 'plan_list' %}"
+                    class="btn btn-primary"
+                >
+
+                    <i class="bi bi-grid-3x3-gap-fill"></i>
+
+                    Browse Plans
+
+                </a>
+
+
+                <a
+                    href="{% url 'recommend' %}"
+                    class="btn btn-outline-primary"
+                >
+
+                    <i class="bi bi-magic"></i>
+
+                    Get Recommendations
+
+                </a>
+
+
+            </div>
+
+        </div>
+
+
+        {% endif %}
+
+    </div>
+
+</section>
+
+
+<!-- ============================================
+     REMOVE FAVORITE AJAX
+     ============================================ -->
+
+<script>
+
+document.addEventListener(
+    "DOMContentLoaded",
+    function () {
+
+        const removeButtons =
+            document.querySelectorAll(
+                ".remove-favorite-btn"
+            );
+
+
+        removeButtons.forEach(
+            function (button) {
+
+                button.addEventListener(
+                    "click",
+                    async function (event) {
+
+                        event.preventDefault();
+
+
+                        const url =
+                            button.dataset.url;
+
+                        const csrfToken =
+                            button.dataset.csrf;
+
+
+                        // Prevent double click
+                        if (
+                            button.disabled
+                        ) {
+                            return;
+                        }
+
+
+                        button.disabled = true;
+
+                        // Show loading state
+                        const originalText = button.innerHTML;
+                        button.innerHTML = '<i class="bi bi-hourglass-split"></i> Removing...';
+
+
+                        try {
+
+                            const response =
+                                await fetch(
+                                    url,
+                                    {
+                                        method: "POST",
+
+                                        headers: {
+                                            "X-CSRFToken":
+                                                csrfToken,
+
+                                            "X-Requested-With":
+                                                "XMLHttpRequest"
+                                        },
+
+                                        credentials:
+                                            "same-origin"
+                                    }
+                                );
+
+
+                            if (!response.ok) {
+
+                                throw new Error(
+                                    "Failed to remove favorite."
+                                );
+
+                            }
+
+
+                            const data =
+                                await response.json();
+
+
+                            // =================================
+                            // PLAN SUCCESSFULLY REMOVED
+                            // =================================
+
+                            if (
+                                data.is_favorite === false
+                            ) {
+
+                                const planCard =
+                                    button.closest(
+                                        ".saved-plan-wrapper"
+                                    );
+
+
+                                if (planCard) {
+
+                                    // Add fade out animation
+                                    planCard.style.transition = "opacity 0.3s ease, transform 0.3s ease";
+                                    planCard.style.opacity = "0";
+                                    planCard.style.transform = "scale(0.95)";
+
+                                    setTimeout(() => {
+                                        planCard.remove();
+                                    }, 300);
+
+                                }
+
+
+                                // Update count
+                                const countElement =
+                                    document.getElementById(
+                                        "savedPlanCount"
+                                    );
+
+
+                                if (countElement) {
+
+                                    const currentCount =
+                                        document.querySelectorAll(
+                                            ".saved-plan-wrapper"
+                                        ).length - 1;
+
+                                    countElement.textContent =
+                                        currentCount;
+
+                                }
+
+
+                                // If no plans remain,
+                                // show empty state
+                                setTimeout(() => {
+                                    const remainingPlans =
+                                        document.querySelectorAll(
+                                            ".saved-plan-wrapper"
+                                        ).length;
+
+
+                                    if (
+                                        remainingPlans === 0
+                                    ) {
+
+                                        const savedPlansGrid =
+                                            document.getElementById(
+                                                "savedPlansGrid"
+                                            );
+
+                                        const emptyState =
+                                            document.getElementById(
+                                                "emptySavedPlans"
+                                            );
+
+
+                                        if (savedPlansGrid) {
+
+                                            savedPlansGrid.style.display =
+                                                "none";
+
+                                        }
+
+
+                                        if (emptyState) {
+
+                                            emptyState.style.display =
+                                                "block";
+
+                                        }
+
+                                    }
+                                }, 350);
+
+                            }
+
+                        }
+
+                        catch (error) {
+
+                            console.error(
+                                "Remove favorite error:",
+                                error
+                            );
+
+                            button.disabled = false;
+                            button.innerHTML = originalText;
+
+                            alert(
+                                "Something went wrong. Please try again."
+                            );
+
+                        }
+
+                    }
+                );
+
+            }
+        );
+
+    }
+
+);
+
+</script>
+
+
+{% endblock %}

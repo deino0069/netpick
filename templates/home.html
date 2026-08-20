@@ -1,0 +1,275 @@
+{% extends "base.html" %}
+
+{% load static %}
+
+{% block title %}
+Home | NetPick
+{% endblock %}
+
+{% block content %}
+
+<section class="hero">
+
+    <div class="container">
+
+        <div class="row align-items-center g-5">
+
+            <!-- Left Content -->
+            <div class="col-lg-6">
+
+                <span class="hero-badge">
+                    Broadband Comparison Platform
+                </span>
+
+                <h1 class="hero-title">
+                    Find Your Perfect
+                    <span>Broadband Plan</span>
+                </h1>
+
+                <p class="hero-text">
+                    Compare plans from India's leading internet service providers and 
+                    discover the best plan based on your budget, speed requirements, 
+                    and location.
+                </p>
+
+                <div class="hero-buttons">
+
+                    <a href="{% url 'plan_list' %}" class="btn btn-primary btn-lg">
+                        <i class="bi bi-grid-3x3-gap-fill"></i>
+                        Compare Plans
+                    </a>
+
+                    <a href="{% url 'recommend' %}" class="btn btn-outline-primary btn-lg">
+                        <i class="bi bi-magic"></i>
+                        Get Recommendation
+                    </a>
+
+                </div>
+
+            </div>
+
+            <!-- Right Content -->
+            <div class="col-lg-6 text-center">
+
+                <img
+                    src="{% static 'images/hero/logo.png' %}"
+                    alt="Broadband Illustration"
+                    class="img-fluid hero-image"
+                >
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+<!-- ============================================
+     FEATURES SECTION
+     ============================================ -->
+<section class="features-section">
+
+    <div class="container">
+
+        <div class="text-center mb-5">
+
+            <span class="hero-badge" style="background: rgba(37,99,235,0.08); color: var(--primary);">
+                Why Choose NetPick
+            </span>
+
+            <h2 style="font-size: 2.5rem; font-weight: 800; margin-top: 15px;">
+                Smart Features for <span class="text-gradient">Better Decisions</span>
+            </h2>
+
+            <p style="color: var(--gray-500); max-width: 500px; margin: 10px auto 0;">
+                Everything you need to find the perfect broadband connection
+            </p>
+
+        </div>
+
+        <div class="row g-4">
+
+            <div class="col-md-4">
+
+                <div class="feature-card">
+
+                    <div class="icon">
+                        <i class="bi bi-speedometer2"></i>
+                    </div>
+
+                    <h5>Speed Comparison</h5>
+
+                    <p>
+                        Compare internet speeds from all major ISPs 
+                        side by side with real-time data.
+                    </p>
+
+                </div>
+
+            </div>
+
+            <div class="col-md-4">
+
+                <div class="feature-card">
+
+                    <div class="icon">
+                        <i class="bi bi-wallet2"></i>
+                    </div>
+
+                    <h5>Price Optimization</h5>
+
+                    <p>
+                        Find the most affordable plans that match 
+                        your budget without compromising on quality.
+                    </p>
+
+                </div>
+
+            </div>
+
+            <div class="col-md-4">
+
+                <div class="feature-card">
+
+                    <div class="icon">
+                        <i class="bi bi-geo-alt"></i>
+                    </div>
+
+                    <h5>Location Based</h5>
+
+                    <p>
+                        Get personalized recommendations based 
+                        on your specific location and availability.
+                    </p>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+<!-- ============================================
+     PROVIDERS SECTION
+     ============================================ -->
+<section class="providers">
+
+    <div class="container">
+
+        <div class="section-header text-center">
+
+            <span class="hero-badge" style="background: rgba(37,99,235,0.08); color: var(--primary);">
+                <i class="bi bi-building"></i>
+                Top Providers
+            </span>
+
+            <h2>
+                <i class="bi bi-router-fill"></i>
+                Leading Broadband Providers
+            </h2>
+
+            <p>
+                Compare plans from India's most trusted internet service providers
+            </p>
+
+        </div>
+
+        <div class="row g-4">
+
+            {% for provider in providers %}
+
+            <div class="col-lg-3 col-md-6">
+
+                <div class="provider-card">
+
+                    {% if forloop.first %}
+                    <span class="badge-popular">
+                        <i class="bi bi-star-fill"></i> Popular
+                    </span>
+                    {% endif %}
+
+                    <div class="provider-logo-wrapper">
+
+                        {% if provider.logo %}
+
+                        <img
+                            src="{{ provider.logo.url }}"
+                            alt="{{ provider.name }}"
+                            class="provider-logo"
+                        >
+
+                        {% else %}
+
+                        <i class="bi bi-building" style="font-size: 3rem; color: var(--primary);"></i>
+
+                        {% endif %}
+
+                    </div>
+
+                    <h4>{{ provider.name }}</h4>
+
+                    <p class="provider-plans-count">
+                        <i class="bi bi-grid"></i>
+                        {{ provider.plan_count|default:"View" }} Plans
+                    </p>
+
+                    <a href="{% url 'provider_detail' provider.slug %}"
+                       class="btn btn-outline-primary">
+                        <i class="bi bi-eye"></i>
+                        View Plans
+                    </a>
+
+                </div>
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+    </div>
+
+</section>
+
+<!-- ============================================
+     CTA SECTION
+     ============================================ -->
+<section class="recommendation-section">
+
+    <div class="container">
+
+        <div class="row align-items-center text-center text-lg-start">
+
+            <div class="col-lg-8">
+
+                <h2 style="font-size: 2.5rem; font-weight: 800;">
+                    Ready to Find Your Perfect Plan?
+                </h2>
+
+                <p style="font-size: 1.1rem; opacity: 0.9; max-width: 500px; margin: 10px 0;">
+                    Get personalized recommendations in just a few minutes
+                </p>
+
+            </div>
+
+            <div class="col-lg-4 text-lg-end">
+
+                <a href="{% url 'recommend' %}" class="btn btn-light btn-lg">
+                    <i class="bi bi-magic"></i>
+                    Get Started
+                    <i class="bi bi-arrow-right"></i>
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+{% endblock %}

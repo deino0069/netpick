@@ -1,0 +1,391 @@
+{% extends "base.html" %}
+
+{% load static %}
+
+{% block title %}
+{{ plan.name }} | NetPick
+{% endblock %}
+
+{% block content %}
+
+<!-- ============================================
+     PLAN DETAIL SECTION
+     ============================================ -->
+<section class="plan-detail-section">
+
+    <div class="container">
+
+        <!-- Breadcrumb -->
+        <nav aria-label="breadcrumb" class="breadcrumb-nav">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item">
+                    <a href="{% url 'home' %}">
+                        <i class="bi bi-house-fill"></i> Home
+                    </a>
+                </li>
+                <li class="breadcrumb-item">
+                    <a href="{% url 'plan_list' %}">Plans</a>
+                </li>
+                <li class="breadcrumb-item active" aria-current="page">
+                    {{ plan.name|truncatechars:30 }}
+                </li>
+            </ol>
+        </nav>
+
+        <div class="row g-4">
+
+            <!-- ==========================================
+                 LEFT COLUMN - Plan Information
+                 ========================================== -->
+            <div class="col-lg-8">
+
+                <!-- Plan Card -->
+                <div class="plan-detail-card">
+
+                    <!-- Popular Badge -->
+                    
+
+                    <!-- Provider Badge -->
+                    <div class="plan-provider-badge-detail">
+                        <i class="bi bi-building"></i>
+                        {{ plan.provider.name }}
+                    </div>
+
+                    <!-- Plan Name -->
+                    <h1 class="plan-detail-title">
+                        {{ plan.name }}
+                    </h1>
+
+                    <!-- Price Section -->
+                    <div class="plan-detail-price-wrapper">
+
+                        <div class="price-main">
+                            <span class="currency">₹</span>
+                            <span class="amount">{{ plan.monthly_price }}</span>
+                            <span class="period">/month</span>
+                        </div>
+
+                        <div class="price-sub">
+                            <span class="yearly-price">
+                                <i class="bi bi-calendar3"></i>
+                                ₹{% widthratio plan.monthly_price 1 12 %} / year equivalent
+                            </span>                           
+                        </div>
+
+                    </div>
+
+                    <!-- Features Grid -->
+                    <div class="plan-features-grid">
+
+                        <div class="feature-item">
+                            <div class="feature-icon">
+                                <i class="bi bi-speedometer2"></i>
+                            </div>
+                            <div class="feature-content">
+                                <span class="feature-label">Internet Speed</span>
+                                <span class="feature-value">{{ plan.speed_mbps }} Mbps</span>
+                            </div>
+                        </div>
+
+                        <div class="feature-item">
+                            <div class="feature-icon">
+                                <i class="bi bi-database"></i>
+                            </div>
+                            <div class="feature-content">
+                                <span class="feature-label">Data Allowance</span>
+                                <span class="feature-value">
+                                    {% if plan.data_cap_gb %}
+                                    {{ plan.data_cap_gb }} GB
+                                    {% else %}
+                                    <span class="text-success">Unlimited</span>
+                                    {% endif %}
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="feature-item">
+                            <div class="feature-icon">
+                                <i class="bi bi-calendar-check"></i>
+                            </div>
+                            <div class="feature-content">
+                                <span class="feature-label">Validity</span>
+                                <span class="feature-value">{{ plan.validity_days }} Days</span>
+                            </div>
+                        </div>
+
+                        <div class="feature-item">
+                            <div class="feature-icon">
+                                <i class="bi bi-tools"></i>
+                            </div>
+                            <div class="feature-content">
+                                <span class="feature-label">Installation Charge</span>
+                                <span class="feature-value">
+                                    {% if plan.installation_charge == 0 %}
+                                    <span class="free-badge">
+                                        <i class="bi bi-check-circle-fill"></i> Free
+                                    </span>
+                                    {% else %}
+                                    ₹{{ plan.installation_charge }}
+                                    {% endif %}
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="feature-item">
+                            <div class="feature-icon">
+                                <i class="bi bi-wifi"></i>
+                            </div>
+                            <div class="feature-content">
+                                <span class="feature-label">Connection Type</span>
+                                <span class="feature-value">
+                                    {{ plan.connection_type|default:"Broadband"|title }}
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="feature-item">
+                            <div class="feature-icon">
+                                <i class="bi bi-router"></i>
+                            </div>
+                            <div class="feature-content">
+                                <span class="feature-label">Network Type</span>
+                                <span class="feature-value">
+                                    {{ plan.network_type|default:"Fiber"|title }}
+                                </span>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <!-- OTT Benefits -->
+                    {% if plan.ott_bundle %}
+                    <div class="ott-section">
+
+                        <h4 class="ott-title">
+                            <i class="bi bi-play-circle"></i>
+                            OTT Benefits Included
+                        </h4>
+
+                        <div class="ott-badges">
+
+                            {% for ott in plan.ott_bundle %}
+
+                            <span class="ott-badge">
+                                <i class="bi bi-check-circle-fill"></i>
+                                {{ ott }}
+                            </span>
+
+                            {% endfor %}
+
+                        </div>
+
+                    </div>
+                    {% endif %}
+
+                    <!-- Additional Features -->
+                    
+
+                </div>
+
+                <!-- Similar Plans Section -->
+                <div class="similar-plans">
+
+                    <h3 class="similar-title">
+                        <i class="bi bi-grid-3x3-gap-fill"></i>
+                        Similar Plans You Might Like
+                    </h3>
+
+                    <div class="row g-3">
+
+                        {% for similar in similar_plans|slice:":3" %}
+
+                        <div class="col-md-4">
+
+                            <div class="similar-plan-card">
+
+                                <div class="similar-plan-provider">
+                                    {{ similar.provider.name }}
+                                </div>
+
+                                <h5 class="similar-plan-name">
+                                    {{ similar.name|truncatechars:20 }}
+                                </h5>
+
+                                <div class="similar-plan-price">
+                                    ₹{{ similar.monthly_price }}
+                                    <span>/mo</span>
+                                </div>
+
+                                <div class="similar-plan-speed">
+                                    <i class="bi bi-speedometer2"></i>
+                                    {{ similar.speed_mbps }} Mbps
+                                </div>
+
+                                <a href="{% url 'plan_detail' similar.slug %}" class="btn btn-outline-primary btn-sm w-100">
+                                    <i class="bi bi-eye"></i> View Plan
+                                </a>
+
+                            </div>
+
+                        </div>
+
+                        {% empty %}
+
+                        <div class="col-12">
+
+                            <p class="text-muted text-center">
+                                No similar plans found.
+                            </p>
+
+                        </div>
+
+                        {% endfor %}
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- ==========================================
+                 RIGHT COLUMN - Sidebar
+                 ========================================== -->
+            <div class="col-lg-4">
+
+                <!-- Buy Card -->
+                <div class="buy-card">
+
+                    <div class="buy-card-header">
+                        <i class="bi bi-cart-check"></i>
+                        <h3>Ready to Buy?</h3>
+                    </div>
+
+                    <p class="buy-card-text">
+                        Get this broadband plan directly from the official provider.
+                    </p>
+
+                    <!-- Price Summary -->
+                    <div class="price-summary">
+
+                        <div class="summary-row">
+                            <span>Monthly Price</span>
+                            <span class="summary-value">₹{{ plan.monthly_price }}</span>
+                        </div>
+
+                        <div class="summary-row">
+                            <span>Setup Fee</span>
+                            <span class="summary-value">
+                                {% if plan.installation_charge == 0 %}
+                                Free
+                                {% else %}
+                                ₹{{ plan.installation_charge }}
+                                {% endif %}
+                            </span>
+                        </div>
+
+                        <div class="summary-row total">
+                            <span>Total (1st Month)</span>
+                            <span class="summary-value">
+                                ₹{{ plan.monthly_price|add:plan.installation_charge }}
+                            </span>
+                        </div>
+
+                    </div>
+
+                    <!-- Buy Button -->
+                    <a href="{{ plan.buy_url }}" target="_blank" class="btn btn-primary w-100 buy-btn">
+                        <i class="bi bi-arrow-right-circle"></i>
+                        Buy Now
+                    </a>
+
+                    <!-- Save Plan -->
+                    {% if user.is_authenticated %}
+
+                    <form method="post" action="{% url 'toggle_favorite' plan.pk %}" class="save-form">
+
+                        {% csrf_token %}
+
+                        {% if is_favorite %}
+
+                        <button type="submit" class="btn btn-outline-danger w-100 save-btn">
+                            <i class="bi bi-heart-fill"></i>
+                            Remove from Saved
+                        </button>
+
+                        {% else %}
+
+                        <button type="submit" class="btn btn-outline-primary w-100 save-btn">
+                            <i class="bi bi-heart"></i>
+                            Save Plan
+                        </button>
+
+                        {% endif %}
+
+                    </form>
+
+                    {% else %}
+
+                    <a href="{% url 'login' %}" class="btn btn-outline-primary w-100 save-btn">
+                        <i class="bi bi-heart"></i>
+                        Login to Save
+                    </a>
+
+                    {% endif %}
+
+                    <!-- Share -->
+                    <div class="share-section">
+
+                        <span class="share-label">Share this plan:</span>
+
+                        <div class="share-buttons">
+
+                            <a href="#" class="share-btn" title="Share on WhatsApp">
+                                <i class="bi bi-whatsapp"></i>
+                            </a>
+
+                            <a href="#" class="share-btn" title="Share on Twitter">
+                                <i class="bi bi-twitter-x"></i>
+                            </a>
+
+                            <a href="#" class="share-btn" title="Copy Link">
+                                <i class="bi bi-link-45deg"></i>
+                            </a>
+
+                            <a href="#" class="share-btn" title="Share via Email">
+                                <i class="bi bi-envelope"></i>
+                            </a>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <!-- Provider Info Card -->
+                <div class="provider-info-card">
+
+                    <h5 class="provider-info-title">
+                        <i class="bi bi-building"></i>
+                        About Provider
+                    </h5>
+
+                    <div class="provider-info-name">
+                        {{ plan.provider.name }}
+                    </div>
+
+                    <a href="{% url 'provider_detail' plan.provider.slug %}" class="btn btn-outline-primary btn-sm w-100 provider-btn">
+                        <i class="bi bi-eye"></i>
+                        View All Plans from {{ plan.provider.name }}
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+{% endblock %}

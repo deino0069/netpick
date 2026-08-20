@@ -1,0 +1,101 @@
+<nav class="navbar navbar-expand-lg" id="mainNav">
+    <div class="container">
+        <!-- Logo -->
+        <a class="navbar-brand" href="{% url 'home' %}">
+            <i class="bi bi-router-fill"></i>
+            NetPick
+        </a>
+
+        <!-- Mobile Toggle -->
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" 
+                data-bs-target="#navbarMenu" aria-controls="navbarMenu" 
+                aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="navbarMenu">
+            <!-- Navigation Links -->
+            <ul class="navbar-nav mx-auto">
+                <li class="nav-item">
+                    <a class="nav-link {% if request.resolver_match.url_name == 'home' %}active{% endif %}" href="{% url 'home' %}">
+                        <i class="bi bi-house-fill"></i> Home
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {% if request.resolver_match.url_name == 'provider_list' or request.resolver_match.url_name == 'provider_detail' %}active{% endif %}" href="{% url 'provider_list' %}">
+                        <i class="bi bi-building"></i> Providers
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {% if request.resolver_match.url_name == 'plan_list' or request.resolver_match.url_name == 'plan_detail' %}active{% endif %}" href="{% url 'plan_list' %}">
+                        <i class="bi bi-grid-3x3-gap-fill"></i> Plans
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {% if request.resolver_match.url_name == 'compare' %}active{% endif %}" href="{% url 'compare' %}">
+                        <i class="bi bi-arrow-left-right"></i> Compare
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {% if request.resolver_match.url_name == 'recommend' %}active{% endif %}" href="{% url 'recommend' %}">
+                        <i class="bi bi-magic"></i> Recommend
+                    </a>
+                </li>
+            </ul>
+
+            <!-- Right Side Buttons -->
+            <div class="d-flex align-items-center gap-2">
+                <a href="{% url 'plan_list' %}" class="btn btn-outline-primary btn-sm">
+                    <i class="bi bi-search"></i> Search
+                </a>
+
+                <a href="{% url 'recommend' %}" class="btn btn-primary btn-sm">
+                    <i class="bi bi-magic"></i> Recommend
+                </a>
+
+                {% if user.is_authenticated %}
+                <div class="dropdown">
+                    <button class="btn btn-outline-primary dropdown-toggle btn-sm" 
+                            type="button" data-bs-toggle="dropdown">
+                        <i class="bi bi-person-circle"></i>
+                        {{ user.username|truncatechars:8 }}
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li><a class="dropdown-item" href="{% url 'profile' %}"><i class="bi bi-person"></i> Profile</a></li>
+                        <li><a class="dropdown-item" href="{% url 'favorite_plans' %}"><i class="bi bi-heart-fill" style="color: #EF4444;"></i> Saved Plans</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li>
+                            <form method="post" action="{% url 'logout' %}">
+                                {% csrf_token %}
+                                <button type="submit" class="dropdown-item" style="color: var(--danger);">
+                                    <i class="bi bi-box-arrow-right"></i> Logout
+                                </button>
+                            </form>
+                        </li>
+                    </ul>
+                </div>
+                {% else %}
+                <a href="{% url 'login' %}" class="btn btn-outline-primary btn-sm">
+                    <i class="bi bi-box-arrow-in-right"></i> Login
+                </a>
+                <a href="{% url 'signup' %}" class="btn btn-primary btn-sm">
+                    <i class="bi bi-person-plus"></i> Sign Up
+                </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</nav>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const navbar = document.getElementById('mainNav');
+        window.addEventListener('scroll', function() {
+            if (window.scrollY > 50) {
+                navbar.classList.add('scrolled');
+            } else {
+                navbar.classList.remove('scrolled');
+            }
+        });
+    });
+</script>

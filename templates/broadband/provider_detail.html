@@ -1,0 +1,408 @@
+{% extends "base.html" %}
+
+{% load static %}
+
+{% block title %}
+{{ provider.name }} | NetPick
+{% endblock %}
+
+{% block content %}
+
+<!-- ============================================
+     PROVIDER DETAIL SECTION
+     ============================================ -->
+<section class="provider-detail-section">
+
+    <div class="container">
+
+        <!-- Breadcrumb -->
+        <nav aria-label="breadcrumb" class="breadcrumb-nav">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item">
+                    <a href="{% url 'home' %}">
+                        <i class="bi bi-house-fill"></i> Home
+                    </a>
+                </li>
+                <li class="breadcrumb-item">
+                    <a href="#">Providers</a>
+                </li>
+                <li class="breadcrumb-item active" aria-current="page">
+                    {{ provider.name }}
+                </li>
+            </ol>
+        </nav>
+
+        <!-- Provider Header -->
+        <div class="provider-header">
+
+            <div class="row align-items-center g-4">
+
+                <div class="col-md-3 col-12 text-center">
+
+                    {% if provider.logo %}
+
+                    <div class="provider-logo-wrapper-detail">
+                        <img src="{{ provider.logo.url }}" alt="{{ provider.name }}" class="provider-logo-detail">
+                    </div>
+
+                    {% else %}
+
+                    <div class="provider-logo-wrapper-detail no-logo">
+                        <i class="bi bi-building"></i>
+                    </div>
+
+                    {% endif %}
+
+                </div>
+
+                <div class="col-md-9 col-12">
+
+                    <div class="provider-info">
+
+                        <span class="provider-verified-badge">
+                            <i class="bi bi-check-circle-fill"></i> Verified Provider
+                        </span>
+
+                        <h1 class="provider-name">
+                            {{ provider.name }}
+                        </h1>
+
+                        
+
+                        <p class="provider-description">
+                            {{ provider.description|default:"Leading broadband service provider offering reliable internet connectivity with affordable plans." }}
+                        </p>
+
+                        <div class="provider-contact">
+
+                            <div class="contact-item">
+                                <i class="bi bi-telephone-fill"></i>
+                                <span>{{ provider.customer_care|default:"1800-XXX-XXXX" }}</span>
+                            </div>
+
+                            <div class="contact-item">
+                                <i class="bi bi-globe"></i>
+                                <a href="{{ provider.website }}" target="_blank">
+                                    {{ provider.website|cut:"https://"|cut:"http://"|truncatechars:30 }}
+                                </a>
+                            </div>
+
+                            <div class="contact-item">
+                                <i class="bi bi-envelope-fill"></i>
+                                <span>{{ provider.email|default:"support@"|add:provider.name|lower|cut:" " }}.com</span>
+                            </div>
+
+                        </div>
+
+                        <div class="provider-actions">
+
+                            <a href="{{ provider.website }}" target="_blank" class="btn btn-primary provider-visit-btn">
+                                <i class="bi bi-box-arrow-up-right"></i>
+                                Visit Official Website
+                            </a>
+
+                            <a href="#plans-section" class="btn btn-outline-primary provider-plans-btn">
+                                <i class="bi bi-grid-3x3-gap-fill"></i>
+                                View All Plans
+                            </a>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- Stats Section -->
+        <div class="provider-stats">
+
+            <div class="row g-3">
+
+                <div class="col-lg-3 col-md-6">
+
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="bi bi-grid-3x3-gap-fill"></i>
+                        </div>
+                        <div class="stat-content">
+                            <span class="stat-number">{{ plans|length }}</span>
+                            <span class="stat-label">Total Plans</span>
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="col-lg-3 col-md-6">
+
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="bi bi-speedometer2"></i>
+                        </div>
+                        <div class="stat-content">
+                            <span class="stat-number">
+                                {% if max_speed %}
+                                    {{ max_speed }}
+                                {% else %}
+                                    N/A
+                                {% endif %}
+                            </span>
+
+                            <span class="stat-label">
+                                Max Speed (Mbps)
+                            </span>
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="col-lg-3 col-md-6">
+
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="bi bi-wallet2"></i>
+                        </div>
+                        <div class="stat-content">
+                            <span class="stat-number">
+                                {% if plans %}
+                                    ₹{% for plan in plans %}
+                                        {% if forloop.first %}{{ plan.monthly_price }}{% endif %}
+                                    {% endfor %}
+                                    {% if plans|length > 1 %}+{% endif %}
+                                {% else %}
+                                    N/A
+                                {% endif %}
+                            </span>
+                            <span class="stat-label">Starting Price</span>
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="col-lg-3 col-md-6">
+
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="bi bi-trophy"></i>
+                        </div>
+                        <div class="stat-content">
+                            <span class="stat-number">
+                            {% if min_validity %}
+                                {{ min_validity }}
+                            {% else %}
+                                N/A
+                            {% endif %}
+                        </span>
+
+                        <span class="stat-label">
+                            Min Validity (Days)
+                        </span>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- Plans Section -->
+        <div id="plans-section" class="provider-plans-section">
+
+            <div class="section-header-plans">
+
+                <h2 class="section-title">
+                    <i class="bi bi-grid-3x3-gap-fill"></i>
+                    Available Plans
+                    <span class="plan-count-badge">{{ plans|length }} Plans</span>
+                </h2>
+
+
+            </div>
+
+            <div class="row g-4" id="plansGrid">
+
+                {% for plan in plans %}
+
+                <div class="col-lg-4 col-md-6 plan-item" 
+                     data-price="{{ plan.monthly_price }}" 
+                     data-speed="{{ plan.speed_mbps }}">
+
+                    <div class="plan-card-provider">
+
+                        <!-- Popular Badge -->
+                        {% if forloop.first and plans|length > 1 %}
+                        <div class="plan-badge popular">
+                            <i class="bi bi-star-fill"></i> Most Popular
+                        </div>
+                        {% endif %}
+
+                        <!-- Best Value Badge -->
+                        {% if forloop.last and plans|length > 2 %}
+                        <div class="plan-badge value">
+                            <i class="bi bi-trophy"></i> Best Value
+                        </div>
+                        {% endif %}
+
+                        <!-- Plan Name -->
+                        <h4 class="plan-name-provider">
+                            {{ plan.name }}
+                        </h4>
+
+                        <!-- Price -->
+                        <div class="plan-price-provider">
+                            <span class="currency">₹</span>
+                            <span class="amount">{{ plan.monthly_price }}</span>
+                            <span class="period">/mo</span>
+                        </div>
+
+                        <!-- Plan Features -->
+                        <ul class="plan-features-provider">
+
+                            <li>
+                                <i class="bi bi-speedometer2"></i>
+                                <span>{{ plan.speed_mbps }} Mbps</span>
+                            </li>
+
+                            <li>
+                                <i class="bi bi-database"></i>
+                                <span>
+                                    {% if plan.data_cap_gb %}
+                                    {{ plan.data_cap_gb }} GB
+                                    {% else %}
+                                    <span class="text-success">Unlimited</span>
+                                    {% endif %}
+                                </span>
+                            </li>
+
+                            <li>
+                                <i class="bi bi-calendar-check"></i>
+                                <span>{{ plan.validity_days }} Days</span>
+                            </li>
+
+                            <li>
+                                <i class="bi bi-tools"></i>
+                                <span>
+                                    {% if plan.installation_charge == 0 %}
+                                    <span class="free-badge">Free Installation</span>
+                                    {% else %}
+                                    ₹{{ plan.installation_charge }} Setup
+                                    {% endif %}
+                                </span>
+                            </li>
+
+                            {% if plan.connection_type %}
+                            <li>
+                                <i class="bi bi-wifi"></i>
+                                <span>{{ plan.connection_type|title }}</span>
+                            </li>
+                            {% endif %}
+
+                        </ul>
+
+                        <!-- Action Button -->
+                        <a href="{% url 'plan_detail' plan.slug %}" class="btn btn-primary w-100 plan-view-btn">
+                            <i class="bi bi-eye"></i>
+                            View Plan Details
+                        </a>
+
+                    </div>
+
+                </div>
+
+                {% empty %}
+
+                <!-- No Plans -->
+                <div class="col-12">
+
+                    <div class="empty-state">
+
+                        <div class="empty-icon">
+                            <i class="bi bi-router"></i>
+                        </div>
+
+                        <h3>No Plans Available</h3>
+
+                        <p>
+                            {{ provider.name }} currently doesn't have any active plans.
+                            Please check back later or explore other providers.
+                        </p>
+
+                        <a href="{% url 'plan_list' %}" class="btn btn-primary">
+                            <i class="bi bi-grid-3x3-gap-fill"></i>
+                            Browse All Plans
+                        </a>
+
+                    </div>
+
+                </div>
+
+                {% endfor %}
+
+            </div>
+
+        </div>
+
+        <!-- CTA Section -->
+        <div class="provider-cta">
+
+            <div class="row align-items-center text-center text-lg-start">
+
+                <div class="col-lg-8">
+
+                    <h3 class="cta-title">
+                        <i class="bi bi-question-circle"></i>
+                        Need Help Choosing?
+                    </h3>
+
+                    <p class="cta-text">
+                        Get personalized recommendations based on your budget and requirements.
+                    </p>
+
+                </div>
+
+                <div class="col-lg-4 text-lg-end">
+
+                    <a href="{% url 'recommend' %}" class="btn btn-primary cta-btn">
+                        <i class="bi bi-magic"></i>
+                        Get Recommendation
+                        <i class="bi bi-arrow-right"></i>
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+<!-- ============================================
+     JAVASCRIPT FOR SORTING
+     ============================================ -->
+<script>
+    function sortPlans(criteria) {
+        const grid = document.getElementById('plansGrid');
+        const items = Array.from(grid.querySelectorAll('.plan-item'));
+        
+        items.sort((a, b) => {
+            const valA = parseFloat(a.dataset[criteria]);
+            const valB = parseFloat(b.dataset[criteria]);
+            return valA - valB;
+        });
+        
+        items.forEach(item => grid.appendChild(item));
+        
+        // Update button states
+        document.querySelectorAll('.sort-btn').forEach(btn => {
+            btn.classList.remove('active');
+        });
+        event.target.classList.add('active');
+    }
+</script>
+
+{% endblock %}

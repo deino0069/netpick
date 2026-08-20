@@ -1,0 +1,545 @@
+{% extends "base.html" %}
+
+{% load static %}
+
+{% block title %}
+Get Recommendation | NetPick
+{% endblock %}
+
+{% block content %}
+
+<section class="page-header">
+
+    <div class="container">
+
+        <div class="text-center">
+
+            <span class="hero-badge">
+                <i class="bi bi-magic"></i>
+                Smart Recommendations
+            </span>
+
+            <h1 class="page-title">
+                Find Your Perfect <span>Broadband Plan</span>
+            </h1>
+
+            <p class="page-subtitle">
+                Tell us what you need and we'll recommend the best plans for you
+            </p>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<section class="recommendation-section-page">
+
+    <div class="container">
+
+        <div class="row justify-content-center">
+
+            <div class="col-lg-8">
+
+                <div class="recommendation-card">
+
+                    <form method="get" class="recommendation-form">
+
+                        <div class="row g-3">
+
+                            <div class="col-md-6">
+
+                                <div class="form-group">
+
+                                    <label
+                                        for="max_price"
+                                        class="form-label"
+                                    >
+                                        <i class="bi bi-wallet2"></i>
+                                        Monthly Budget
+                                    </label>
+
+                                    <div class="input-group">
+
+                                        <span class="input-group-text">
+                                            ₹
+                                        </span>
+
+                                        <input
+                                            type="number"
+                                            name="max_price"
+                                            id="max_price"
+                                            class="form-control"
+                                            placeholder="e.g. 700"
+                                            min="0"
+                                            value="{{ request.GET.max_price }}"
+                                        >
+
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+
+                            <div class="col-md-6">
+
+                                <div class="form-group">
+
+                                    <label
+                                        for="min_speed"
+                                        class="form-label"
+                                    >
+                                        <i class="bi bi-speedometer2"></i>
+                                        Min Speed
+                                    </label>
+
+                                    <div class="input-group">
+
+                                        <input
+                                            type="number"
+                                            name="min_speed"
+                                            id="min_speed"
+                                            class="form-control"
+                                            placeholder="e.g. 100"
+                                            min="0"
+                                            value="{{ request.GET.min_speed }}"
+                                        >
+
+                                        <span class="input-group-text">
+                                            Mbps
+                                        </span>
+
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+
+                            <div class="col-md-6">
+
+                                <div class="form-group">
+
+                                    <label
+                                        for="city"
+                                        class="form-label"
+                                    >
+                                        <i class="bi bi-geo-alt"></i>
+                                        Your City
+                                    </label>
+
+                                    <select
+                                        name="city"
+                                        id="city"
+                                        class="form-select"
+                                    >
+
+                                        <option value="">
+                                            Any City
+                                        </option>
+
+                                        {% for area in service_areas %}
+
+                                            <option
+                                                value="{{ area.city }}"
+                                                {% if selected_city == area.city %}
+                                                    selected
+                                                {% endif %}
+                                            >
+                                                {{ area.city }}, {{ area.state }}
+                                            </option>
+
+                                        {% endfor %}
+
+                                    </select>
+
+                                </div>
+
+                            </div>
+
+
+                            <div class="col-md-6">
+
+                                <div class="form-group">
+
+                                    <label
+                                        for="provider"
+                                        class="form-label"
+                                    >
+                                        <i class="bi bi-building"></i>
+                                        Preferred Provider
+                                    </label>
+
+                                    <select
+                                        name="provider"
+                                        id="provider"
+                                        class="form-select"
+                                    >
+
+                                        <option value="">
+                                            Any Provider
+                                        </option>
+
+                                        {% for provider in providers %}
+
+                                            <option
+                                                value="{{ provider.slug }}"
+                                                {% if selected_provider == provider.slug %}
+                                                    selected
+                                                {% endif %}
+                                            >
+                                                {{ provider.name }}
+                                            </option>
+
+                                        {% endfor %}
+
+                                    </select>
+
+                                </div>
+
+                            </div>
+
+
+                            <div class="col-md-6">
+
+                                <div class="form-group">
+
+                                    <label class="form-label">
+                                        <i class="bi bi-infinity"></i>
+                                        Data
+                                    </label>
+
+                                    <div class="form-check">
+
+                                        <input
+                                            type="checkbox"
+                                            name="unlimited"
+                                            value="1"
+                                            id="unlimited"
+                                            class="form-check-input"
+                                            {% if request.GET.unlimited %}
+                                                checked
+                                            {% endif %}
+                                        >
+
+                                        <label
+                                            for="unlimited"
+                                            class="form-check-label"
+                                        >
+                                            Need Unlimited Data
+                                        </label>
+
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+
+                            <div class="col-md-6">
+
+                                <div class="form-group">
+
+                                    <label
+                                        for="priority"
+                                        class="form-label"
+                                    >
+                                        <i class="bi bi-arrow-up-short"></i>
+                                        Priority
+                                    </label>
+
+                                    <select
+                                        name="priority"
+                                        id="priority"
+                                        class="form-select"
+                                    >
+
+                                        <option
+                                            value="balanced"
+                                            {% if selected_priority == "balanced" %}
+                                                selected
+                                            {% endif %}
+                                        >
+                                            Balanced
+                                        </option>
+
+                                        <option
+                                            value="price"
+                                            {% if selected_priority == "price" %}
+                                                selected
+                                            {% endif %}
+                                        >
+                                            Lowest Price
+                                        </option>
+
+                                        <option
+                                            value="speed"
+                                            {% if selected_priority == "speed" %}
+                                                selected
+                                            {% endif %}
+                                        >
+                                            Highest Speed
+                                        </option>
+
+                                    </select>
+
+                                </div>
+
+                            </div>
+
+
+                            <div class="col-12">
+
+                                <button
+                                    type="submit"
+                                    class="btn btn-primary btn-lg w-100 find-btn"
+                                >
+                                    <i class="bi bi-stars"></i>
+                                    Find My Best Plans
+                                </button>
+
+                            </div>
+
+                        </div>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        {% if recommendations %}
+
+            <div class="results-container">
+
+                <div class="results-header-rec">
+
+                    <h2 class="results-title">
+                        <i class="bi bi-trophy"></i>
+                        Recommended Plans
+
+                        <span class="results-badge">
+                            {{ recommendations|length }}
+                        </span>
+                    </h2>
+
+                </div>
+
+
+                <div class="row g-4">
+
+                    {% for item in recommendations %}
+
+                        <div class="col-lg-4 col-md-6">
+
+                            <div class="rec-plan-card {% if forloop.first %}top-plan{% endif %}">
+
+                                <div class="rec-rank">
+                                    #{{ forloop.counter }}
+                                </div>
+
+
+                                {% if forloop.first %}
+
+                                    <div class="rec-badge best">
+                                        ★ Best Match
+                                    </div>
+
+                                {% endif %}
+
+
+                                <div class="rec-provider">
+                                    {{ item.plan.provider.name }}
+                                </div>
+
+
+                                <h4 class="rec-plan-name">
+                                    {{ item.plan.name }}
+                                </h4>
+
+
+                                <div class="rec-price">
+                                    ₹{{ item.plan.monthly_price }}
+                                    <span>/mo</span>
+                                </div>
+
+
+                                <div class="rec-features">
+
+                                    <div class="rec-feature">
+                                        <i class="bi bi-speedometer2"></i>
+                                        {{ item.plan.speed_mbps }} Mbps
+                                    </div>
+
+                                    <div class="rec-feature">
+                                        <i class="bi bi-database"></i>
+
+                                        {% if item.plan.data_cap_gb %}
+                                            {{ item.plan.data_cap_gb }} GB
+                                        {% else %}
+                                            Unlimited
+                                        {% endif %}
+
+                                    </div>
+
+                                    <div class="rec-feature">
+                                        <i class="bi bi-calendar-check"></i>
+                                        {{ item.plan.validity_days }} Days
+                                    </div>
+
+                                </div>
+
+
+                                <div class="rec-match">
+
+                                    <span class="rec-match-number">
+                                        {{ item.score }}%
+                                    </span>
+
+                                    <span class="rec-match-label">
+                                        Match
+                                    </span>
+
+                                </div>
+
+
+                                <div class="rec-actions">
+
+                                    <a
+                                        href="{% url 'plan_detail' item.plan.slug %}"
+                                        class="btn btn-primary rec-btn"
+                                    >
+                                        <i class="bi bi-eye"></i>
+                                        View
+                                    </a>
+
+
+                                    {% if user.is_authenticated %}
+
+                                        <form
+                                            method="post"
+                                            action="{% url 'toggle_favorite' item.plan.pk %}"
+                                            class="d-inline"
+                                        >
+
+                                            {% csrf_token %}
+
+                                            <button
+                                                type="submit"
+                                                class="btn btn-outline-primary rec-btn-save"
+                                                title="{% if item.is_favorite %}Remove from Saved{% else %}Save Plan{% endif %}"
+                                            >
+
+                                                {% if item.is_favorite %}
+
+                                                    <i class="bi bi-heart-fill"></i>
+
+                                                {% else %}
+
+                                                    <i class="bi bi-heart"></i>
+
+                                                {% endif %}
+
+                                            </button>
+
+                                        </form>
+
+                                    {% else %}
+
+                                        <a
+                                            href="{% url 'login' %}"
+                                            class="btn btn-outline-primary rec-btn-save"
+                                            title="Login to Save"
+                                        >
+                                            <i class="bi bi-heart"></i>
+                                        </a>
+
+                                    {% endif %}
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+
+                <div class="compare-all-container">
+
+                    <form
+                        method="get"
+                        action="{% url 'compare' %}"
+                    >
+
+                        {% for item in recommendations %}
+
+                            <input
+                                type="hidden"
+                                name="plans"
+                                value="{{ item.plan.pk }}"
+                            >
+
+                        {% endfor %}
+
+                        <button
+                            type="submit"
+                            class="btn btn-primary compare-all-btn"
+                        >
+
+                            <i class="bi bi-arrow-left-right"></i>
+
+                            Compare All
+
+                            <span class="badge bg-light text-primary">
+                                {{ recommendations|length }}
+                            </span>
+
+                        </button>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+        {% elif request.GET %}
+
+            <div class="empty-state">
+
+                <div class="empty-icon">
+                    <i class="bi bi-search"></i>
+                </div>
+
+                <h3>
+                    No Plans Found
+                </h3>
+
+                <p>
+                    Try adjusting your preferences and search again.
+                </p>
+
+                <a
+                    href="{% url 'recommend' %}"
+                    class="btn btn-primary"
+                >
+                    <i class="bi bi-arrow-counterclockwise"></i>
+                    Try Again
+                </a>
+
+            </div>
+
+        {% endif %}
+
+    </div>
+
+</section>
+
+{% endblock %}

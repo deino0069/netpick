@@ -1,0 +1,368 @@
+{% extends "base.html" %}
+
+{% block title %}
+Verify Email | NetPick
+{% endblock %}
+
+{% block content %}
+
+<style>
+
+    /* OTP Container */
+    .otp-container {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 12px;
+        margin: 20px 0 25px;
+    }
+
+    /* OTP Boxes */
+    .otp-box {
+        width: 55px;
+        height: 60px;
+        border: 2px solid #dee2e6;
+        border-radius: 10px;
+        text-align: center;
+        font-size: 24px;
+        font-weight: 600;
+        outline: none;
+        transition: all 0.2s ease;
+        background-color: #fff;
+    }
+
+    /* OTP Box Focus */
+    .otp-box:focus {
+        border-color: #0d6efd;
+        box-shadow: 0 0 0 3px rgba(13, 110, 253, 0.15);
+    }
+
+    /* Mobile */
+    @media (max-width: 400px) {
+
+        .otp-container {
+            gap: 8px;
+        }
+
+        .otp-box {
+            width: 48px;
+            height: 54px;
+            font-size: 22px;
+        }
+
+    }
+
+</style>
+
+
+<section class="auth-section">
+
+    <div class="container">
+
+        <div class="row justify-content-center">
+
+            <div class="col-md-6 col-lg-5">
+
+                <div class="auth-card">
+
+                    <div class="auth-header">
+
+                        <div class="auth-icon">
+                            <i class="bi bi-envelope-check"></i>
+                        </div>
+
+                        <h2 class="auth-title">
+                            Verify Your Email
+                        </h2>
+
+                        <p class="auth-subtitle">
+                            Enter the 4-digit OTP sent to your email address.
+                        </p>
+
+                    </div>
+
+
+                    {% if messages %}
+
+                        {% for message in messages %}
+
+                            <div class="alert alert-{{ message.tags }}">
+                                {{ message }}
+                            </div>
+
+                        {% endfor %}
+
+                    {% endif %}
+
+
+                    <form
+                        method="post"
+                        class="auth-form"
+                        id="otp-form"
+                    >
+
+                        {% csrf_token %}
+
+
+                        {% if form.non_field_errors %}
+
+                            <div class="alert alert-danger">
+                                {{ form.non_field_errors }}
+                            </div>
+
+                        {% endif %}
+
+
+                        <div class="form-group">
+
+                            <label class="form-label text-center d-block">
+
+                                <i class="bi bi-shield-lock"></i>
+
+                                Verification Code
+
+                            </label>
+
+
+                            <!-- OTP Boxes -->
+
+                            <div class="otp-container">
+
+                                <input
+                                    type="text"
+                                    class="otp-box"
+                                    maxlength="1"
+                                    inputmode="numeric"
+                                    autocomplete="one-time-code"
+                                    autofocus
+                                >
+
+                                <input
+                                    type="text"
+                                    class="otp-box"
+                                    maxlength="1"
+                                    inputmode="numeric"
+                                >
+
+                                <input
+                                    type="text"
+                                    class="otp-box"
+                                    maxlength="1"
+                                    inputmode="numeric"
+                                >
+
+                                <input
+                                    type="text"
+                                    class="otp-box"
+                                    maxlength="1"
+                                    inputmode="numeric"
+                                >
+
+                            </div>
+
+
+                            <!-- Hidden Django Field -->
+
+                            <input
+                                type="hidden"
+                                name="otp"
+                                id="otp"
+                                value=""
+                            >
+
+
+                            {% if form.otp.errors %}
+
+                                <div class="text-danger small text-center">
+                                    {{ form.otp.errors }}
+                                </div>
+
+                            {% endif %}
+
+                        </div>
+
+
+                        <!-- Verify Button -->
+
+                        <button
+                            type="submit"
+                            class="btn btn-primary btn-lg auth-btn"
+                        >
+
+                            <i class="bi bi-check-circle"></i>
+
+                            Verify Email
+
+                        </button>
+
+                    </form>
+
+
+                    <!-- Footer -->
+
+                    <div class="auth-footer">
+
+                        <p>
+                            Didn't receive the code?
+                        </p>
+
+                        <a
+                            href="{% url 'signup' %}"
+                            class="auth-link"
+                        >
+                            Register Again
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<script>
+
+const otpBoxes = document.querySelectorAll(".otp-box");
+const otpInput = document.getElementById("otp");
+const otpForm = document.getElementById("otp-form");
+
+
+/*
+ * OTP Input
+ */
+otpBoxes.forEach((box, index) => {
+
+    box.addEventListener("input", function () {
+
+        // Allow numbers only
+        this.value = this.value.replace(/\D/g, "");
+
+        // Move to next box
+        if (this.value && index < otpBoxes.length - 1) {
+
+            otpBoxes[index + 1].focus();
+
+        }
+
+        updateOTP();
+
+    });
+
+
+    /*
+     * Backspace
+     */
+    box.addEventListener("keydown", function (event) {
+
+        if (
+            event.key === "Backspace" &&
+            !this.value &&
+            index > 0
+        ) {
+
+            otpBoxes[index - 1].focus();
+
+        }
+
+    });
+
+
+    /*
+     * Prevent non-numeric characters
+     */
+    box.addEventListener("keypress", function (event) {
+
+        if (!/[0-9]/.test(event.key)) {
+
+            event.preventDefault();
+
+        }
+
+    });
+
+});
+
+
+/*
+ * Combine OTP boxes
+ */
+function updateOTP() {
+
+    let otp = "";
+
+    otpBoxes.forEach(box => {
+
+        otp += box.value;
+
+    });
+
+    otpInput.value = otp;
+
+}
+
+
+/*
+ * Paste OTP
+ *
+ * Example:
+ *
+ * 4829
+ *
+ * becomes:
+ *
+ * 4 | 8 | 2 | 9
+ */
+otpBoxes[0].addEventListener("paste", function (event) {
+
+    event.preventDefault();
+
+    const pastedData =
+        event.clipboardData
+            .getData("text")
+            .replace(/\D/g, "")
+            .slice(0, 4);
+
+
+    pastedData.split("").forEach((digit, index) => {
+
+        if (otpBoxes[index]) {
+
+            otpBoxes[index].value = digit;
+
+        }
+
+    });
+
+
+    updateOTP();
+
+
+    if (pastedData.length === 4) {
+
+        otpBoxes[3].focus();
+
+    }
+    else {
+
+        otpBoxes[pastedData.length].focus();
+
+    }
+
+});
+
+
+otpForm.addEventListener("submit", function () {
+
+    updateOTP();
+
+});
+
+</script>
+
+{% endblock %}

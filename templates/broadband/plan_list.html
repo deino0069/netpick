@@ -1,0 +1,789 @@
+{% extends "base.html" %}
+
+{% load static %}
+
+{% block title %}
+Broadband Plans | NetPick
+{% endblock %}
+
+{% block content %}
+
+<section class="page-header">
+
+    <div class="container">
+
+        <div class="text-center">
+
+            <span class="hero-badge">
+                <i class="bi bi-grid-3x3-gap-fill"></i>
+                Browse Plans
+            </span>
+
+            <h1 class="page-title">
+                Compare <span>Broadband Plans</span>
+            </h1>
+
+            <p class="page-subtitle">
+                Find the perfect plan from India's leading providers
+            </p>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<section class="filter-section">
+
+    <div class="container">
+
+        <div class="filter-box">
+
+            <form method="get" id="filterForm">
+
+                <div class="row g-3 align-items-end">
+
+                    <div class="col-lg-3 col-md-6">
+
+                        <label for="search" class="filter-label">
+                            <i class="bi bi-search"></i>
+                            Search Plans
+                        </label>
+
+                        <input
+                            type="text"
+                            name="search"
+                            id="search"
+                            class="form-control filter-input"
+                            placeholder="Plan or provider name..."
+                            value="{{ request.GET.search }}"
+                        >
+
+                    </div>
+
+
+                    <div class="col-lg-3 col-md-6">
+
+                        <label for="city" class="filter-label">
+                            <i class="bi bi-geo-alt"></i>
+                            City
+                        </label>
+
+                        <select
+                            name="city"
+                            id="city"
+                            class="form-select filter-select"
+                        >
+
+                            <option value="">
+                                All Cities
+                            </option>
+
+                            {% for area in service_areas %}
+
+                                <option
+                                    value="{{ area.city }}"
+                                    {% if selected_city == area.city %}
+                                        selected
+                                    {% endif %}
+                                >
+                                    {{ area.city }}, {{ area.state }}
+                                </option>
+
+                            {% endfor %}
+
+                        </select>
+
+                    </div>
+
+
+                    <div class="col-lg-3 col-md-6">
+
+                        <label for="provider" class="filter-label">
+                            <i class="bi bi-building"></i>
+                            Provider
+                        </label>
+
+                        <select
+                            name="provider"
+                            id="provider"
+                            class="form-select filter-select"
+                        >
+
+                            <option value="">
+                                All Providers
+                            </option>
+
+                            {% for provider in providers %}
+
+                                <option
+                                    value="{{ provider.slug }}"
+                                    {% if selected_provider == provider.slug %}
+                                        selected
+                                    {% endif %}
+                                >
+                                    {{ provider.name }}
+                                </option>
+
+                            {% endfor %}
+
+                        </select>
+
+                    </div>
+
+
+                    <div class="col-lg-3 col-md-6">
+
+                        <label for="max_price" class="filter-label">
+                            <i class="bi bi-wallet2"></i>
+                            Max Budget (₹)
+                        </label>
+
+                        <input
+                            type="number"
+                            name="max_price"
+                            id="max_price"
+                            class="form-control filter-input"
+                            placeholder="e.g. 700"
+                            min="0"
+                            value="{{ request.GET.max_price }}"
+                        >
+
+                    </div>
+
+
+                    <div class="col-lg-3 col-md-6">
+
+                        <label for="min_speed" class="filter-label">
+                            <i class="bi bi-speedometer2"></i>
+                            Min Speed (Mbps)
+                        </label>
+
+                        <input
+                            type="number"
+                            name="min_speed"
+                            id="min_speed"
+                            class="form-control filter-input"
+                            placeholder="e.g. 100"
+                            min="0"
+                            value="{{ request.GET.min_speed }}"
+                        >
+
+                    </div>
+
+
+                    <div class="col-lg-3 col-md-6">
+
+                        <label class="filter-label">
+                            <i class="bi bi-infinity"></i>
+                            Data
+                        </label>
+
+                        <div class="form-check form-switch">
+
+                            <input
+                                type="checkbox"
+                                name="unlimited"
+                                value="1"
+                                id="unlimited"
+                                class="form-check-input"
+                                {% if request.GET.unlimited %}
+                                    checked
+                                {% endif %}
+                            >
+
+                            <label
+                                for="unlimited"
+                                class="form-check-label"
+                            >
+                                Unlimited Data Only
+                            </label>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="col-lg-3 col-md-6">
+
+                        <button
+                            type="submit"
+                            class="btn btn-primary w-100 filter-btn"
+                        >
+                            <i class="bi bi-funnel"></i>
+                            Apply Filters
+                        </button>
+
+                    </div>
+
+
+                    <div class="col-lg-3 col-md-6">
+
+                        <a
+                            href="{% url 'plan_list' %}"
+                            class="btn btn-outline-secondary w-100 filter-btn"
+                        >
+                            <i class="bi bi-arrow-counterclockwise"></i>
+                            Reset All
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<section class="results-section">
+
+    <div class="container">
+
+        <div class="results-header">
+
+            <div class="results-count">
+
+                <i class="bi bi-grid-3x3-gap-fill"></i>
+
+                <span>{{ plans|length }}</span>
+                Plan{% if plans|length != 1 %}s{% endif %} Found
+
+            </div>
+
+
+            <div class="results-actions">
+
+                <button
+                    type="button"
+                    class="btn btn-outline-primary btn-sm"
+                    onclick="selectAllPlans()"
+                >
+                    <i class="bi bi-check-all"></i>
+                    Select All
+                </button>
+
+                <button
+                    type="button"
+                    class="btn btn-outline-primary btn-sm"
+                    onclick="deselectAllPlans()"
+                >
+                    <i class="bi bi-x-circle"></i>
+                    Deselect All
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<section class="plans-section">
+
+    <div class="container">
+
+        {% if user.is_authenticated %}
+
+            {% for plan in plans %}
+
+                <form
+                    method="post"
+                    action="{% url 'toggle_favorite' plan.pk %}"
+                    id="favorite-form-{{ plan.pk }}"
+                    class="favorite-form-hidden"
+                >
+                    {% csrf_token %}
+                </form>
+
+            {% endfor %}
+
+        {% endif %}
+
+
+        <form
+            method="get"
+            action="{% url 'compare' %}"
+            id="compareForm"
+        >
+
+            <div class="row g-4">
+
+                {% for plan in plans %}
+
+                    <div class="col-lg-4 col-md-6">
+
+                        <div class="plan-card-enhanced">
+
+                            {% if forloop.first and plans|length > 1 %}
+
+                                <div class="plan-badge popular">
+                                    <i class="bi bi-star-fill"></i>
+                                    Most Popular
+                                </div>
+
+                            {% endif %}
+
+
+                            <div class="plan-checkbox-wrapper">
+
+                                <input
+                                    type="checkbox"
+                                    name="plans"
+                                    value="{{ plan.pk }}"
+                                    class="plan-checkbox"
+                                    id="plan-{{ plan.pk }}"
+                                >
+
+                                <label
+                                    for="plan-{{ plan.pk }}"
+                                    class="plan-checkbox-label"
+                                >
+                                    <i class="bi bi-plus-circle"></i>
+                                    Add to Compare
+                                </label>
+
+                            </div>
+
+
+                            <div class="plan-provider-badge">
+
+                                <i class="bi bi-building"></i>
+
+                                {{ plan.provider.name }}
+
+                            </div>
+
+
+                            <h3 class="plan-name">
+                                {{ plan.name }}
+                            </h3>
+
+
+                            <div class="plan-price-wrapper">
+
+                                <span class="plan-currency">
+                                    ₹
+                                </span>
+
+                                <span class="plan-amount">
+                                    {{ plan.monthly_price }}
+                                </span>
+
+                                <span class="plan-period">
+                                    /month
+                                </span>
+
+                            </div>
+
+
+                            <ul class="plan-features-list">
+
+                                <li>
+
+                                    <i class="bi bi-speedometer2"></i>
+
+                                    <span>
+                                        {{ plan.speed_mbps }} Mbps
+                                    </span>
+
+                                </li>
+
+
+                                <li>
+
+                                    <i class="bi bi-database"></i>
+
+                                    <span>
+
+                                        {% if plan.data_cap_gb %}
+
+                                            {{ plan.data_cap_gb }} GB
+
+                                        {% else %}
+
+                                            <span class="text-success">
+                                                Unlimited
+                                            </span>
+
+                                        {% endif %}
+
+                                    </span>
+
+                                </li>
+
+
+                                <li>
+
+                                    <i class="bi bi-calendar-check"></i>
+
+                                    <span>
+                                        {{ plan.validity_days }}
+                                        Days Validity
+                                    </span>
+
+                                </li>
+
+
+                                {% if plan.connection_type %}
+
+                                    <li>
+
+                                        <i class="bi bi-wifi"></i>
+
+                                        <span>
+                                            {{ plan.connection_type|title }}
+                                        </span>
+
+                                    </li>
+
+                                {% endif %}
+
+                            </ul>
+
+
+                            <div class="plan-actions">
+
+                                <a
+                                    href="{% url 'plan_detail' plan.slug %}"
+                                    class="btn btn-outline-primary plan-btn"
+                                >
+                                    <i class="bi bi-eye"></i>
+                                    View Details
+                                </a>
+
+
+                                {% if user.is_authenticated %}
+
+                                    <button
+                                        type="button"
+                                        class="btn plan-btn favorite-btn
+                                        {% if plan.pk in favorite_plan_ids %}
+                                            saved-btn
+                                        {% else %}
+                                            btn-primary
+                                        {% endif %}"
+                                        data-plan-id="{{ plan.pk }}"
+                                        data-url="{% url 'toggle_favorite' plan.pk %}"
+                                        data-csrf="{{ csrf_token }}"
+                                    >
+
+                                        {% if plan.pk in favorite_plan_ids %}
+
+                                            <i class="bi bi-heart-fill"></i>
+                                            Saved
+
+                                        {% else %}
+
+                                            <i class="bi bi-heart"></i>
+                                            Save
+
+                                        {% endif %}
+
+                                    </button>
+
+                                {% else %}
+
+                                    <a
+                                        href="{% url 'login' %}"
+                                        class="btn btn-primary plan-btn"
+                                    >
+
+                                        <i class="bi bi-heart"></i>
+                                        Save
+
+                                    </a>
+
+                                {% endif %}
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                {% empty %}
+
+                    <div class="col-12">
+
+                        <div class="empty-state">
+
+                            <div class="empty-icon">
+                                <i class="bi bi-router"></i>
+                            </div>
+
+                            <h3>
+                                No Plans Found
+                            </h3>
+
+                            <p>
+                                We couldn't find any plans matching your criteria.
+                                Try adjusting your filters or search terms.
+                            </p>
+
+                            <a
+                                href="{% url 'plan_list' %}"
+                                class="btn btn-primary"
+                            >
+                                <i class="bi bi-arrow-counterclockwise"></i>
+                                Reset Filters
+                            </a>
+
+                        </div>
+
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+
+            <div class="compare-footer">
+
+                <button
+                    type="submit"
+                    class="btn btn-primary btn-lg compare-btn"
+                    id="compareBtn"
+                    disabled
+                >
+
+                    <i class="bi bi-arrow-left-right"></i>
+
+                    Compare Selected Plans
+
+                    <span
+                        class="badge bg-light text-primary ms-2"
+                        id="selectedCount"
+                    >
+                        0
+                    </span>
+
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</section>
+
+
+<script>
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    /* =========================
+       COMPARE FUNCTIONALITY
+    ========================= */
+
+    const checkboxes =
+        document.querySelectorAll(".plan-checkbox");
+
+    const selectedCount =
+        document.getElementById("selectedCount");
+
+    const compareBtn =
+        document.getElementById("compareBtn");
+
+
+    function updateCount() {
+
+        const checked =
+            document.querySelectorAll(
+                ".plan-checkbox:checked"
+            ).length;
+
+        if (selectedCount) {
+            selectedCount.textContent = checked;
+        }
+
+        if (compareBtn) {
+
+            if (checked === 0) {
+
+                compareBtn.disabled = true;
+                compareBtn.style.opacity = "0.5";
+                compareBtn.style.cursor = "not-allowed";
+
+            } else {
+
+                compareBtn.disabled = false;
+                compareBtn.style.opacity = "1";
+                compareBtn.style.cursor = "pointer";
+
+            }
+        }
+    }
+
+
+    checkboxes.forEach(function (checkbox) {
+
+        checkbox.addEventListener(
+            "change",
+            updateCount
+        );
+
+    });
+
+
+    updateCount();
+
+
+    /* =========================
+       FAVORITE / SAVE FUNCTION
+    ========================= */
+
+    const favoriteButtons =
+        document.querySelectorAll(".favorite-btn");
+
+
+    favoriteButtons.forEach(function (button) {
+
+        button.addEventListener("click", function (event) {
+
+            event.preventDefault();
+
+
+            const url = button.dataset.url;
+
+
+            if (!url) {
+                console.error(
+                    "Favorite URL is missing."
+                );
+                return;
+            }
+
+
+            const csrfToken =
+                document.querySelector(
+                    "[name=csrfmiddlewaretoken]"
+                )?.value;
+
+
+            button.disabled = true;
+
+
+            fetch(url, {
+
+                method: "POST",
+
+                headers: {
+                    "X-CSRFToken": csrfToken,
+                    "X-Requested-With": "XMLHttpRequest"
+                },
+
+                credentials: "same-origin"
+
+            })
+
+            .then(function (response) {
+
+                if (!response.ok) {
+                    throw new Error(
+                        "Failed to update favorite."
+                    );
+                }
+
+                return response.json();
+
+            })
+
+            .then(function (data) {
+
+                if (data.is_favorite) {
+
+                    button.innerHTML =
+                        '<i class="bi bi-heart-fill"></i> Saved';
+
+                    button.classList.add(
+                        "saved"
+                    );
+
+                } else {
+
+                    button.innerHTML =
+                        '<i class="bi bi-heart"></i> Save';
+
+                    button.classList.remove(
+                        "saved"
+                    );
+
+                }
+
+            })
+
+            .catch(function (error) {
+
+                console.error(
+                    "Favorite error:",
+                    error
+                );
+
+            })
+
+            .finally(function () {
+
+                button.disabled = false;
+
+            });
+
+        });
+
+    });
+
+});
+
+
+/* =========================
+   SELECT ALL
+========================= */
+
+function selectAllPlans() {
+
+    document
+        .querySelectorAll(".plan-checkbox")
+        .forEach(function (checkbox) {
+
+            checkbox.checked = true;
+
+            checkbox.dispatchEvent(
+                new Event("change")
+            );
+
+        });
+
+}
+
+
+/* =========================
+   DESELECT ALL
+========================= */
+
+function deselectAllPlans() {
+
+    document
+        .querySelectorAll(".plan-checkbox")
+        .forEach(function (checkbox) {
+
+            checkbox.checked = false;
+
+            checkbox.dispatchEvent(
+                new Event("change")
+            );
+
+        });
+
+}
+
+</script>
+
+{% endblock %}

@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+
+{% load static %}
+
+{% block title %}
+My Profile | NetPick
+{% endblock %}
+
+{% block content %}
+
+<!-- ============================================
+     PROFILE SECTION
+     ============================================ -->
+<section class="profile-section">
+
+    <div class="container">
+
+        <div class="row justify-content-center">
+
+            <div class="col-lg-6 col-md-8">
+
+                <div class="profile-card">
+
+                    <!-- Profile Header -->
+                    <div class="profile-header">
+
+                        <div class="profile-avatar">
+                            <i class="bi bi-person-circle"></i>
+                        </div>
+
+                        <h2 class="profile-name">{{ user.username }}</h2>
+
+                        <span class="profile-badge">
+                            <i class="bi bi-check-circle-fill"></i>
+                            Active Member
+                        </span>
+
+                    </div>
+
+                    <!-- Profile Details -->
+                    <div class="profile-details">
+
+                        <div class="detail-item">
+                            <div class="detail-icon">
+                                <i class="bi bi-person"></i>
+                            </div>
+                            <div class="detail-content">
+                                <span class="detail-label">Username</span>
+                                <span class="detail-value">{{ user.username }}</span>
+                            </div>
+                        </div>
+
+                        <div class="detail-item">
+                            <div class="detail-icon">
+                                <i class="bi bi-envelope"></i>
+                            </div>
+                            <div class="detail-content">
+                                <span class="detail-label">Email Address</span>
+                                <span class="detail-value">{{ user.email }}</span>
+                            </div>
+                        </div>
+
+                        <div class="detail-item">
+                            <div class="detail-icon">
+                                <i class="bi bi-calendar3"></i>
+                            </div>
+                            <div class="detail-content">
+                                <span class="detail-label">Member Since</span>
+                                <span class="detail-value">{{ user.date_joined|date:"F d, Y" }}</span>
+                            </div>
+                        </div>
+
+                       
+
+                    </div>
+
+                    <div class="profile-action  s">
+
+                        <a href="{% url 'favorite_plans' %}" class="btn btn-primary profile-btn">
+                            <i class="bi bi-heart-fill"></i>
+                            View Saved Plans
+                        </a>
+
+                        <form method="post" action="{% url 'logout' %}" class="logout-form">
+
+                            {% csrf_token %}
+
+                            <button type="submit" class="btn btn-outline-danger profile-btn logout-btn">
+                                <i class="bi bi-box-arrow-right"></i>
+                                Logout
+                            </button>
+
+                        </form>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+{% endblock %}

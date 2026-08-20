@@ -1,0 +1,400 @@
+{% extends "base.html" %}
+
+{% load static %}
+
+{% block title %}
+Compare Plans | NetPick
+{% endblock %}
+
+{% block content %}
+
+<!-- ============================================
+     PAGE HEADER
+     ============================================ -->
+<section class="page-header">
+
+    <div class="container">
+
+        <div class="text-center">
+
+            <span class="hero-badge">
+                <i class="bi bi-arrow-left-right"></i>
+                Compare Plans
+            </span>
+
+            <h1 class="page-title">
+                Compare <span>Broadband Plans</span>
+            </h1>
+
+            <p class="page-subtitle">
+                Side-by-side comparison of your selected plans
+            </p>
+
+        </div>
+
+    </div>
+
+</section>
+
+<!-- ============================================
+     COMPARISON SECTION
+     ============================================ -->
+<section class="comparison-section">
+
+    <div class="container">
+
+        {% if plans %}
+
+        <!-- Comparison Controls -->
+        <div class="comparison-controls">
+
+            <div class="comparison-info">
+
+                <i class="bi bi-grid-3x3-gap-fill"></i>
+
+                <span>Comparing <strong>{{ plans|length }}</strong> plan{% if plans|length > 1 %}s{% endif %}</span>
+
+            </div>
+
+            <div class="comparison-actions">
+
+                <a href="{% url 'plan_list' %}" class="btn btn-outline-primary">
+                    <i class="bi bi-plus-circle"></i>
+                    Add More Plans
+                </a>
+
+                <a href="{% url 'compare' %}" class="btn btn-outline-secondary">
+                    <i class="bi bi-arrow-counterclockwise"></i>
+                    Clear All
+                </a>
+
+            </div>
+
+        </div>
+
+        <!-- Comparison Table -->
+        <div class="comparison-wrapper">
+
+            <div class="table-responsive">
+
+                <table class="comparison-table">
+
+                    <thead>
+
+                        <tr>
+
+                            <th class="feature-column">
+                                <span>Features</span>
+                            </th>
+
+                            {% for plan in plans %}
+
+                            <th class="plan-column {% if forloop.first %}popular-column{% endif %}">
+
+                                <!-- Provider Badge -->
+                                <div class="plan-provider-badge">
+                                    <i class="bi bi-building"></i>
+                                    {{ plan.provider.name }}
+                                </div>
+
+                                <!-- Plan Name -->
+                                <h4 class="plan-name-compare">
+                                    {{ plan.name }}
+                                </h4>
+
+                                <!-- Popular Badge -->
+                                {% if forloop.first and plans|length > 1 %}
+                                <span class="popular-badge">
+                                    <i class="bi bi-star-fill"></i>
+                                    Most Popular
+                                </span>
+                                {% endif %}
+
+                                <!-- Best Value Badge -->
+                                {% if forloop.last and plans|length > 2 %}
+                                <span class="value-badge">
+                                    <i class="bi bi-trophy"></i>
+                                    Best Value
+                                </span>
+                                {% endif %}
+
+                            </th>
+
+                            {% endfor %}
+
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        <!-- Price Row -->
+                        <tr>
+
+                            <td class="feature-label">
+                                <i class="bi bi-wallet2"></i>
+                                Monthly Price
+                            </td>
+
+                            {% for plan in plans %}
+
+                            <td class="plan-value price-value {% if forloop.first %}highlight-value{% endif %}">
+
+                                <span class="currency">₹</span>
+
+                                <span class="amount">{{ plan.monthly_price }}</span>
+
+                                <span class="period">/mo</span>
+
+                            </td>
+
+                            {% endfor %}
+
+                        </tr>
+
+                        <!-- Speed Row -->
+                        <tr>
+
+                            <td class="feature-label">
+                                <i class="bi bi-speedometer2"></i>
+                                Internet Speed
+                            </td>
+
+                            {% for plan in plans %}
+
+                            <td class="plan-value">
+
+                                <div class="speed-display">
+
+                                    <span class="speed-number">{{ plan.speed_mbps }}</span>
+
+                                    <span class="speed-unit">Mbps</span>
+
+                                </div>
+
+                                <!-- Speed Bar -->
+                                <div class="speed-bar-wrapper">
+
+                                    <div class="speed-bar" style="width: {% widthratio plan.speed_mbps 1000 100 %}%;">
+                                    </div>
+
+                                </div>
+
+                            </td>
+
+                            {% endfor %}
+
+                        </tr>
+
+                        <!-- Data Row -->
+                        <tr>
+
+                            <td class="feature-label">
+                                <i class="bi bi-database"></i>
+                                Data Allowance
+                            </td>
+
+                            {% for plan in plans %}
+
+                            <td class="plan-value">
+
+                                {% if plan.data_cap_gb %}
+
+                                <span class="data-value">
+                                    {{ plan.data_cap_gb }} GB
+                                </span>
+
+                                <span class="data-type">Data Cap</span>
+
+                                {% else %}
+
+                                <span class="data-value unlimited">
+                                    <i class="bi bi-infinity"></i>
+                                    Unlimited
+                                </span>
+
+                                {% endif %}
+
+                            </td>
+
+                            {% endfor %}
+
+                        </tr>
+
+                        <!-- Validity Row -->
+                        <tr>
+
+                            <td class="feature-label">
+                                <i class="bi bi-calendar-check"></i>
+                                Validity
+                            </td>
+
+                            {% for plan in plans %}
+
+                            <td class="plan-value">
+
+                                <span class="validity-value">
+                                    {{ plan.validity_days }} Days
+                                </span>
+
+                            </td>
+
+                            {% endfor %}
+
+                        </tr>
+
+                        <!-- Installation Charge Row -->
+                        <tr>
+
+                            <td class="feature-label">
+                                <i class="bi bi-tools"></i>
+                                Installation Charge
+                            </td>
+
+                            {% for plan in plans %}
+
+                            <td class="plan-value">
+
+                                {% if plan.installation_charge == 0 %}
+
+                                <span class="free-badge">
+                                    <i class="bi bi-check-circle-fill"></i>
+                                    Free
+                                </span>
+
+                                {% else %}
+
+                                <span class="installation-price">
+                                    ₹{{ plan.installation_charge }}
+                                </span>
+
+                                {% endif %}
+
+                            </td>
+
+                            {% endfor %}
+
+                        </tr>
+
+                        <!-- Connection Type Row -->
+                        <tr>
+
+                            <td class="feature-label">
+                                <i class="bi bi-wifi"></i>
+                                Connection Type
+                            </td>
+
+                            {% for plan in plans %}
+
+                            <td class="plan-value">
+
+                                <span class="connection-type">
+                                    {{ plan.connection_type|default:"Broadband"|title }}
+                                </span>
+
+                            </td>
+
+                            {% endfor %}
+
+                        </tr>
+
+                        <!-- Total Cost (6 months) Row -->
+
+                        <!-- Action Row -->
+                        <tr class="action-row">
+
+                            <td class="feature-label">
+                                <i class="bi bi-hand-index-thumb"></i>
+                                Action
+                            </td>
+
+                            {% for plan in plans %}
+
+                            <td class="plan-value">
+
+                                <!-- Action buttons wrapper - Horizontal -->
+                                <div class="action-buttons-wrapper">
+
+                                    <a href="{% url 'plan_detail' plan.slug %}" class="btn btn-primary btn-sm action-btn">
+                                        <i class="bi bi-eye"></i>
+                                        View Details
+                                    </a>
+
+                                    <a href="#" class="btn btn-outline-primary btn-sm action-btn">
+                                        <i class="bi bi-heart"></i>
+                                        Save
+                                    </a>
+
+                                </div>
+
+                            </td>
+
+                            {% endfor %}
+
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+        <!-- Comparison Footer -->
+        <div class="comparison-footer">
+
+            <div class="comparison-tip">
+
+                <i class="bi bi-lightbulb"></i>
+
+                <span>
+                    <strong>Tip:</strong> The <strong class="text-primary">Most Popular</strong> plan is the top choice
+                    among users.
+                    The <strong class="text-success">Best Value</strong> plan offers the best price-to-features ratio.
+                </span>
+
+            </div>
+
+
+        </div>
+
+        {% else %}
+
+        <!-- Empty State - No Plans Selected -->
+        <div class="empty-state">
+
+            <div class="empty-icon">
+                <i class="bi bi-arrow-left-right"></i>
+            </div>
+
+            <h3>No Plans Selected</h3>
+
+            <p>
+                You haven't selected any plans to compare yet.
+                Browse our plans and select at least two to compare side by side.
+            </p>
+
+            <div class="empty-actions">
+
+                <a href="{% url 'plan_list' %}" class="btn btn-primary">
+                    <i class="bi bi-grid-3x3-gap-fill"></i>
+                    Browse Plans
+                </a>
+
+                <a href="{% url 'recommend' %}" class="btn btn-outline-primary">
+                    <i class="bi bi-magic"></i>
+                    Get Recommendations
+                </a>
+
+            </div>
+
+        </div>
+
+        {% endif %}
+
+    </div>
+
+</section>
+
+{% endblock %}
